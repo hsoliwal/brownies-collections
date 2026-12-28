@@ -1,0 +1,7 @@
+# Qualification: overflow-safe checked ranges
+
+Stacked on rotation guard PR #11, exact parent `463a66c3b0510cf5598b598ad1e1237920880f2e`. Shared IList.checkRange tests index + len > size(), which can wrap for nonnegative int inputs. Actual RED after the first guard: 102 separate failures across 34 generic/primitive/boxed GapList/BigList classes. Each of rotate(MAX_INT,1,0), rotate(1,MAX_INT,0), and reverse(MAX_INT,1) incorrectly returned; 102 prior rotation controls remained green. No huge allocation or iteration was needed.
+
+Repair: keep negative checks and exception text; use index > size() - len. Since size and already admitted len are nonnegative ints, subtraction is representable; the comparison is exactly equivalent for valid non-overflowing ranges. Preserve valid endpoint/zero-range semantics. Nine one-line predicate replacements in canonical IList + 8 generated mirrors. No unrelated edits; repeated projection is byte-identical. Existing source generation owner remains BuildSourceIList; full external generator task not run.
+
+Recompiled all 104 production sources under Java21 targeting Java8; test compilation with strict lint. Production warning multiset is exactly unchanged (515 prior diagnostics, 0 new; only checkout prefix and line number normalized). Ran 215/215 real JUnit4 selected tests with assertions enabled, independently under mixed and -Xint Java21, 0 skipped/failures. The first 113 tests and 102 new overflow cases all passed. Public API preserved, full Gradle/MagicTest/hosted CI and release remain unqualified.

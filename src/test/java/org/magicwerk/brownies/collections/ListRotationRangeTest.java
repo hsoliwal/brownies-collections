@@ -142,6 +142,32 @@ public class ListRotationRangeTest {
     }
 
     @Test
+    public void overflowingRotationIndexIsRefused() throws Exception {
+        assertOverflowRefused(rotateRange, Integer.MAX_VALUE, 1, 0);
+    }
+
+    @Test
+    public void overflowingRotationLengthIsRefused() throws Exception {
+        assertOverflowRefused(rotateRange, 1, Integer.MAX_VALUE, 0);
+    }
+
+    @Test
+    public void overflowingReverseIndexIsRefused() throws Exception {
+        assertOverflowRefused(listClass.getMethod("reverse", int.class, int.class), Integer.MAX_VALUE, 1);
+    }
+
+    private void assertOverflowRefused(Method operation, Object... args) throws Exception {
+        List<Object> expected = values();
+        Object list = newList(expected);
+        try {
+            invoke(operation, list, args);
+            fail("Overflowing " + operation.getName() + " range accepted: " + Arrays.toString(args));
+        } catch (IndexOutOfBoundsException expectedError) {
+            assertEquals(expected, snapshot(list));
+        }
+    }
+
+    @Test
     public void invalidRangeStillThrowsBeforeRotation() throws Exception {
         List<Object> expected = values();
         Object list = newList(expected);
