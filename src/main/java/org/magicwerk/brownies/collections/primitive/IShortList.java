@@ -2216,6 +2216,9 @@ public abstract class IShortList implements IShortListable, IPrimitiveList {
      * @param distance	distance to move the elements
      */
     protected void doRotate(int index, int len, int distance) {
+        if (len == 0) {
+            return;
+        }
         distance = distance % len;
         if (distance < 0) {
             distance += len;
