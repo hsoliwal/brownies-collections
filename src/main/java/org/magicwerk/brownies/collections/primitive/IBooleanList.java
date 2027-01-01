@@ -2373,7 +2373,7 @@ public abstract class IBooleanList implements IBooleanListable, IPrimitiveList {
      * @throws IndexOutOfBoundsException if index is invalid
      */
     protected void checkRange(int index, int len) {
-        if (index < 0 || len < 0 || index + len > size()) {
+        if (index < 0 || len < 0 || index > size() - len) {
             throw new IndexOutOfBoundsException("Invalid range: " + index + "/" + len + " (size: " + size() + ")");
         }
     }
